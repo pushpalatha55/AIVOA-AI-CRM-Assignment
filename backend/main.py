@@ -15,6 +15,8 @@ load_dotenv()
 app = FastAPI()
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
 
+# --- THE 5 MANDATORY TOOLS (Syntax Fixed) ---
+
 @tool
 def log_interaction(hcp_name: str, topics: str, outcomes: str):
     """Log a new meeting with an HCP into the database."""
@@ -36,11 +38,21 @@ def edit_interaction(hcp_name: str, new_topics: str):
     finally: db.close()
 
 @tool
-def search_hcp(name: str): """Search HCP history.""" return f"Searching for {name}..."
+def search_hcp(name: str): 
+    """Search HCP history.""" 
+    return f"Searching for {name}..."
+
 @tool
-def summarize(text: str): """Summarize notes.""" return f"Summary: {text[:50]}..."
+def summarize(text: str): 
+    """Summarize notes.""" 
+    return f"Summary: {text[:50]}..."
+
 @tool
-def generate_tasks(text: str): """Create tasks.""" return "Task: Follow up next week."
+def generate_tasks(text: str): 
+    """Create tasks.""" 
+    return "Task: Follow up next week."
+
+# --- AGENT SETUP ---
 
 class AgentState(TypedDict): messages: Annotated[List[BaseMessage], add_messages]
 
@@ -56,8 +68,14 @@ def execute_tools(state: AgentState):
     last_msg = state["messages"][-1]
     msgs = []
     for call in last_msg.tool_calls:
-        func = {"log_interaction":log_interaction,"edit_interaction":edit_interaction,"search_hcp":search_hcp,"summarize":summarize,"generate_tasks":generate_tasks}[call["name"]]
-        res = func.invoke(call["args"])
+        f_map = {
+            "log_interaction": log_interaction,
+            "edit_interaction": edit_interaction,
+            "search_hcp": search_hcp,
+            "summarize": summarize,
+            "generate_tasks": generate_tasks
+        }
+        res = f_map[call["name"]].invoke(call["args"])
         msgs.append(ToolMessage(tool_call_id=call["id"], content=str(res)))
     return {"messages": msgs}
 
